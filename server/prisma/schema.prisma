@@ -1,0 +1,55 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String            @id @default(uuid())
+  name         String
+  email        String            @unique
+  password     String
+  profileImage String?
+  bio          String?
+  location     String?
+  role         String            @default("USER")
+  rating       Float             @default(0.0)
+  totalReviews Int               @default(0)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  skills           UserSkill[]
+  sentRequests     ExchangeRequest[] @relation("SentRequests")
+  receivedRequests ExchangeRequest[] @relation("ReceivedRequests")
+}
+
+model UserSkill {
+  id              String   @id @default(uuid())
+  userId          String
+  name            String
+  category        String   @default("Other")
+  type            String   // 'OFFERED' or 'WANTED'
+  experienceLevel String   @default("INTERMEDIATE")
+  description     String?
+  createdAt       DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ExchangeRequest {
+  id             String   @id @default(uuid())
+  senderId       String
+  receiverId     String
+  skillOffered   String
+  skillRequested String
+  message        String?
+  status         String   @default("PENDING")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  sender   User @relation("SentRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("ReceivedRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+}
